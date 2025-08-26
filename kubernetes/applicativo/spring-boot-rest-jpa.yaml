@@ -46,7 +46,7 @@ spec:
           volumeMounts:
             - name: apm-agent
               mountPath: /agent
-      serviceAccountName: spring-app-sa # Utilizzo del ServiceAccount per eccedere, il pod deve utilizzare il ServiceAccount con i permessi necessari per accedere alle risorse Kubernetes richieste per il service discovery e il load balancing.
+      serviceAccountName: spring-app-sa # Utilizzo del ServiceAccount per accedere, il pod deve utilizzare il ServiceAccount con i permessi necessari per accedere alle risorse Kubernetes richieste per il service discovery e il load balancing.
       containers:
         - name: spring-boot-rest-jpa
           image: mircocennamo82/my-repo:spring-boot-rest-jpa
@@ -70,9 +70,14 @@ spec:
           volumeMounts:
             - name: apm-agent
               mountPath: /agent
+            - name: upload-volume
+              mountPath: /data/uploads
       volumes:
         - name: apm-agent
           emptyDir: {}
+        - name: upload-volume
+          persistentVolumeClaim:
+            claimName: upload-pvc
 
 
 
@@ -130,13 +135,19 @@ spec:
   externalName: host.docker.internal
 
 
+
+
 ---
 
-apiVersion: v1
-kind: Service
-metadata:
-  name: elastic-service
-spec:
-  type: ExternalName
-  externalName: my-observability-project-bd1fd9.apm.us-east-1.aws.elastic.cloud
+# necessario per il caricamento dei file
 
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: upload-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

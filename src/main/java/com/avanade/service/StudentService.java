@@ -18,13 +18,16 @@ import java.util.stream.Collectors;
 @Service
 public class StudentService {
 
-    @Autowired
-    private StudentJpaRepository repository;
 
+    private final StudentJpaRepository repository;
+
+    public StudentService(StudentJpaRepository repository) {
+        this.repository = repository;
+    }
 
     public List<StudentCorsesVm> findAll(){
 
-        return  repository.findAll().stream().map(s->StudentCorsesVm.fromModel(s)).collect(Collectors.toList());
+        return  repository.findAll().stream().map(StudentCorsesVm::fromModel).collect(Collectors.toList());
 
     }
 
@@ -36,7 +39,8 @@ public class StudentService {
         return  StudentCorsesVm.fromModel(repository.save(student));
     }
 
-    public List<Student> findByPassportNumber(String passportNumber) {
-        return repository.findByPassportNumber(passportNumber);
+    public StudentCorsesVm findByPassportNumber(String passportNumber) {
+        return StudentCorsesVm.fromModel(repository.findByPassportNumber(passportNumber));
+
     }
 }

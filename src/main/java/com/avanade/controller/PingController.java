@@ -1,7 +1,6 @@
 package com.avanade.controller;
 
 import com.avanade.service.PingService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,9 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("avanade")
 public class PingController {
 
-    @Autowired
-    private PingService pingService;
+    private final PingService pingService;
 
+    public PingController(PingService pingService) {
+        this.pingService = pingService;
+    }
 
     @GetMapping("/ping")
     public String ping() {

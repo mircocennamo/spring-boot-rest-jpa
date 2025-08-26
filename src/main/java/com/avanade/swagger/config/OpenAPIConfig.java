@@ -21,6 +21,9 @@ public class OpenAPIConfig {
   @Value("${avanade.openapi.prod-url}")
   private String prodUrl;
 
+  @Value("${avanade.openapi.local-url}")
+  private String localurl;
+
   @Bean
   public OpenAPI myOpenAPI() {
     Server devServer = new Server();
@@ -30,6 +33,10 @@ public class OpenAPIConfig {
     Server prodServer = new Server();
     prodServer.setUrl(prodUrl);
     prodServer.setDescription("Server URL in Production environment");
+
+    Server localServer = new Server();
+    localServer.setUrl(localurl);
+    localServer.setDescription("Server URL in Local environment");
 
     Contact contact = new Contact();
     contact.setEmail("mirco.cennamo@avanade.com");
@@ -45,6 +52,6 @@ public class OpenAPIConfig {
         .description("This API exposes example to Avanade couse.").termsOfService("https://urlMyTermsOfService/")
         .license(mitLicense);
 
-    return new OpenAPI().info(info).servers(List.of(devServer, prodServer));
+    return new OpenAPI().info(info).servers(List.of(devServer, prodServer,localServer));
   }
 }

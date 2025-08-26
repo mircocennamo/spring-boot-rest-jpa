@@ -9,6 +9,6 @@ import java.util.List;
 @Repository
 public interface StudentJpaRepository extends JpaRepository<Student, Long> {
 
-    List<Student> findByPassportNumber(String passportNumber);
+    Student findByPassportNumber(String passportNumber);
 
 }

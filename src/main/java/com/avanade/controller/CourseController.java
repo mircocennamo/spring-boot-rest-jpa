@@ -3,38 +3,35 @@ package com.avanade.controller;
 
 import com.avanade.model.Course;
 import com.avanade.service.CourseService;
-import com.avanade.viewmodel.CorseVm;
-
-
-
+import com.avanade.viewmodel.CourseVm;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 
 
 @RestController
 @RequestMapping("avanade")
+@Slf4j
 class CourseController {
 
-	@Autowired
-	CourseService courseService;
 
+	private final CourseService courseService;
 
-
-	private static final Logger log = LoggerFactory.getLogger(CourseController.class);
+	public CourseController(CourseService courseService) {
+		this.courseService = courseService;
+	}
 
 	@GetMapping("/courses")
-	ResponseEntity<List<CorseVm>> all() {
+	ResponseEntity<List<CourseVm>> all() {
 		log.info("API Request to get all courses");
 		return  ResponseEntity.ok(courseService.findAll());
 	}
@@ -49,22 +46,54 @@ class CourseController {
 					content = @Content),
 			@ApiResponse(responseCode = "404", description = "Course not found",
 					content = @Content) })
-	@GetMapping("/course/{id}")
-	ResponseEntity<CorseVm> id(@PathVariable Long id) {
+	@GetMapping("/course/retrieveById/{id}")
+	ResponseEntity<CourseVm> id(@PathVariable Long id) {
 		log.info("API Request to get course by id");
 		
 		return ResponseEntity.ok(courseService.findById(id));
 	}
 
+
+	@Operation(summary = "Get a Course by its name")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Found the course",
+					content = { @Content(mediaType = "application/json",
+							schema = @Schema(implementation = Course.class)) }),
+			@ApiResponse(responseCode = "400", description = "Invalid name supplied",
+					content = @Content),
+			@ApiResponse(responseCode = "404", description = "Course not found",
+					content = @Content) })
+	@GetMapping("/course/retrieveByName/{name}")
+	ResponseEntity<CourseVm> name(@PathVariable String name) {
+		log.info("API Request to get course by name");
+
+		return ResponseEntity.ok(courseService.findByName(name));
+	}
+
+	@Operation(summary = "create a Course by its name")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "201", description = "Created  course",
+					content = { @Content(mediaType = "application/json",
+							schema = @Schema(implementation = Course.class)) }),
+			 })
 	@PostMapping("/course/new")
-	public ResponseEntity<CorseVm> create(@Valid @RequestBody Course course) {
-		return ResponseEntity.ok(courseService.save(course));
+	public ResponseEntity<CourseVm> create(@Valid @RequestBody CourseVm corseVm,
+										   UriComponentsBuilder uriBuilder) {
+		log.info("API Request to create a new course");
+		CourseVm courseVM = courseService.save(corseVm);
+		// costruisco l’URI della risorsa creata
+		var location = uriBuilder
+				.path("/avanade/course/retrieveByName/{name}")
+				.buildAndExpand(courseVM.name())
+				.toUri();
+
+		return ResponseEntity.created(location).body(courseVM);
 
 	}
 
 	@PutMapping("/course/update/{id}")
-	public ResponseEntity<CorseVm> update(@PathVariable Long id, @Valid @RequestBody Course course) {
-		return ResponseEntity.ok(courseService.update(id, course));
+	public ResponseEntity<CourseVm> update(@PathVariable Long id, @Valid @RequestBody CourseVm corseVm) {
+		return ResponseEntity.ok(courseService.update(id, corseVm));
 	}
 
 	@DeleteMapping("/course/delete/{id}")

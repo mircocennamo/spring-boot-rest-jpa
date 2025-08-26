@@ -4,7 +4,6 @@ import com.avanade.model.Student;
 import com.avanade.service.StudentService;
 import com.avanade.viewmodel.StudentCorsesVm;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,8 +14,12 @@ import java.util.List;
 @RequestMapping("avanade")
 class StudentController {
 
-    @Autowired
-    private StudentService studentService;
+
+    private final StudentService studentService;
+
+    public StudentController(StudentService studentService) {
+        this.studentService = studentService;
+    }
 
     @GetMapping("/students")
     ResponseEntity<List<StudentCorsesVm>> all() {
@@ -35,7 +38,7 @@ class StudentController {
 
 
     @GetMapping("/student/passport/{passportNumber}")
-    ResponseEntity<List<Student>>  passport(@PathVariable String passportNumber) {
+    ResponseEntity<StudentCorsesVm> passport(@PathVariable String passportNumber) {
         return  ResponseEntity.ok(studentService.findByPassportNumber(passportNumber));
     }
 

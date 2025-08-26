@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true">
+
+    <!-- Definisce la cartella dei log -->
+    <property name="LOG_PATH" value="C:/Users/mirco.cennamo/IdeaProjects/log"/>
+
+    <!-- Appender per la console -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>
+                {"service.name":"service_name_spring_boot_rest_jpa", "log.origin":"rest-jpa-controller"}
+            </customFields>
+            <providers>
+                <timestamp/>
+                <pattern>
+                    {
+                    "message": "%msg",
+                    "thread": "%thread",
+                    "logger_name": "%logger",
+                    "level": "%level",
+                    "trace.id": "${elastic.apm.trace_id:-}",
+                    "transaction.id": "${elastic.apm.transaction_id:-}"
+                    }
+                </pattern>
+                <logLevel/>
+                <loggerName/>
+                <threadName/>
+            </providers>
+        </encoder>
+    </appender>
+
+    <!-- Appender per file rolling giornaliero -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/application.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/application-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>
+                {"service.name":"service_name_spring_boot_rest_jpa", "log.origin":"rest-jpa-controller"}
+            </customFields>
+            <providers>
+                <timestamp/>
+                <pattern>
+                    {
+                    "message": "%msg",
+                    "thread": "%thread",
+                    "logger_name": "%logger",
+                    "level": "%level",
+                    "trace.id": "${elastic.apm.trace_id:-}",
+                    "transaction.id": "${elastic.apm.transaction_id:-}"
+                    }
+                </pattern>
+                <logLevel/>
+                <loggerName/>
+                <threadName/>
+            </providers>
+        </encoder>
+    </appender>
+
+    <!-- Root logger -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

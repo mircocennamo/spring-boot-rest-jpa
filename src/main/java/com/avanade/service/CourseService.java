@@ -2,10 +2,11 @@ package com.avanade.service;
 
 import com.avanade.exception.CourseNotFoundException;
 import com.avanade.model.Course;
+import com.avanade.model.LevelStatus;
 import com.avanade.repository.CourseJpaRepository;
-import com.avanade.viewmodel.CorseVm;
+import com.avanade.viewmodel.CourseVm;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,22 +18,27 @@ import java.util.stream.Collectors;
  * @project spring-boot-rest-jpa
  */
 @Service
+@Slf4j
 public class CourseService {
 
-    @Autowired
-    private CourseJpaRepository repository;
+
+    private final CourseJpaRepository repository;
 
 
-    public List<CorseVm> findAll(){
-        return repository.findAll().stream().map(c->CorseVm.fromModel(c)).collect(Collectors.toList());
+    public CourseService(CourseJpaRepository repository) {
+        this.repository = repository;
     }
 
-    public CorseVm findById(Long id) throws CourseNotFoundException{
-        return CorseVm.fromModel(repository.findById(id).orElseThrow(() -> new CourseNotFoundException(id)));
+    public List<CourseVm> findAll(){
+        return repository.findAll().stream().map(CourseVm::fromModel).collect(Collectors.toList());
     }
 
-    public CorseVm save(Course course) {
-        return CorseVm.fromModel(repository.save(course));
+    public CourseVm findById(Long id) throws CourseNotFoundException{
+        return CourseVm.fromModel(repository.findById(id).orElseThrow(() -> new CourseNotFoundException(id)));
+    }
+
+    public CourseVm save(CourseVm corseVm) {
+        return CourseVm.fromModel(repository.save(CourseVm.toModel(corseVm)));
     }
 
     public void deleteById(Long id) {
@@ -43,14 +49,21 @@ public class CourseService {
         repository.deleteAll();
     }
 
+    public CourseVm findByName(String name) {
+        Optional<Course> course = repository.findByName(name);
+        if(course.isEmpty())
+            throw new CourseNotFoundException(name);
+        return CourseVm.fromModel(course.get());
+    }
 
-    public CorseVm update(Long id, @Valid Course courseNew) {
+
+    public CourseVm update(Long id, @Valid CourseVm courseNew) {
        Optional<Course> courseOld =  repository.findById(id);
        if(courseOld.isEmpty())
            throw new CourseNotFoundException(id);
-       courseOld.get().setName(courseNew.getName());
-       courseOld.get().setLevel(courseNew.getLevel());
-       return CorseVm.fromModel(repository.save(courseOld.get()));
+       courseOld.get().setName(courseNew.name());
+       courseOld.get().setLevel(LevelStatus.valueOf(courseNew.levelStatus()));
+       return CourseVm.fromModel(repository.save(courseOld.get()));
 
     }
 }
